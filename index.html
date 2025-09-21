@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Forca</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+            color: #333;
+            text-align: center;
+        }
+
+        #game-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #4CAF50;
+        }
+
+        #word-display {
+            font-size: 2.5em;
+            letter-spacing: 5px;
+            margin-bottom: 20px;
+        }
+
+        #guesses-left {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        #guessed-letters {
+            font-size: 1.2em;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        #message {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #E53935;
+            min-height: 2em;
+        }
+
+        #hangman {
+            font-size: 3em;
+            font-family: monospace;
+            min-height: 4em;
+            white-space: pre;
+            color: #555;
+            margin-top: 20px;
+        }
+        
+        #input-container {
+            margin-top: 20px;
+        }
+
+        #letter-input {
+            padding: 10px;
+            font-size: 1.2em;
+            width: 50px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <h1>Jogo da Forca</h1>
+        <div id="hangman"></div>
+        <div id="word-display"></div>
+        <div id="guesses-left">Tentativas restantes: 6</div>
+        <div id="guessed-letters">Letras já usadas: </div>
+        <div id="message"></div>
+        <div id="input-container">
+            <p>Digite uma letra e aperte Enter</p>
+            <input type="text" id="letter-input" maxlength="1">
+        </div>
+        <button onclick="startGame()">Reiniciar Jogo</button>
+    </div>
+
+    <script>
+        // Array com as palavras para o jogo
+        const palavras = ['PROGRAMACAO', 'COMPUTADOR', 'JAVASCRIPT', 'TECNOLOGIA', 'DESAFIO', 'INSPIRACAO'];
+        
+        let palavraSecreta = '';
+        let letrasUsadas = [];
+        let tentativasRestantes = 6;
+        let palavraEscondida = '';
+
+        const hangmanArt = [
+            `
+    +---+
+    |   |
+        |
+        |
+        |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+        |
+        |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+    |   |
+        |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+   /|   |
+        |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+   /|\\  |
+        |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+   /|\\  |
+   /    |
+        |
+=========`
+            , `
+    +---+
+    |   |
+    O   |
+   /|\\  |
+   / \\  |
+        |
+=========`
+        ];
+
+        // Função para iniciar ou reiniciar o jogo
+        function startGame() {
+            // Sorteia uma palavra do array
+            palavraSecreta = palavras[Math.floor(Math.random() * palavras.length)];
+            
+            letrasUsadas = [];
+            tentativasRestantes = 6;
+            
+            // Cria a palavra com os traços
+            palavraEscondida = '_'.repeat(palavraSecreta.length);
+            
+            // Limpa as mensagens e a arte da forca
+            document.getElementById('message').textContent = '';
+            document.getElementById('hangman').textContent = hangmanArt[0];
+
+            updateDisplay();
+            
+            document.getElementById('letter-input').focus();
+        }
+
+        // Função para atualizar a exibição do jogo
+        function updateDisplay() {
+            document.getElementById('word-display').textContent = palavraEscondida.split('').join(' ');
+            document.getElementById('guesses-left').textContent = `Tentativas restantes: ${tentativasRestantes}`;
+            document.getElementById('guessed-letters').textContent = `Letras já usadas: ${letrasUsadas.join(', ')}`;
+        }
+
+        // Função para checar a letra digitada
+        function checkGuess(letter) {
+            // Se a letra já foi usada, sai da função
+            if (letrasUsadas.includes(letter)) {
+                return;
+            }
+
+            letrasUsadas.push(letter);
+
+            // Verifica se a letra está na palavra secreta
+            if (palavraSecreta.includes(letter)) {
+                // Se a letra estiver, revela as posições
+                let novaPalavraEscondida = '';
+                for (let i = 0; i < palavraSecreta.length; i++) {
+                    if (palavraSecreta[i] === letter) {
+                        novaPalavraEscondida += letter;
+                    } else {
+                        novaPalavraEscondida += palavraEscondida[i];
+                    }
+                }
+                palavraEscondida = novaPalavraEscondida;
+            } else {
+                // Se não estiver, diminui as tentativas e atualiza a forca
+                tentativasRestantes--;
+                document.getElementById('hangman').textContent = hangmanArt[6 - tentativasRestantes];
+            }
+
+            updateDisplay();
+            checkGameState();
+        }
+
+        // Função para verificar se o jogo terminou
+        function checkGameState() {
+            if (palavraEscondida === palavraSecreta) {
+                document.getElementById('message').textContent = 'Parabéns! Você venceu!';
+                document.getElementById('message').style.color = '#4CAF50';
+            } else if (tentativasRestantes === 0) {
+                document.getElementById('message').textContent = `Fim de jogo! A palavra era: ${palavraSecreta}`;
+                document.getElementById('message').style.color = '#E53935';
+            }
+        }
+        
+        // Listener de evento para pegar a tecla digitada
+        document.getElementById('letter-input').addEventListener('keyup', (event) => {
+            const letter = event.target.value.toUpperCase();
+            if (letter.match(/[A-Z]/) && letter.length === 1) {
+                checkGuess(letter);
+                event.target.value = ''; // Limpa o campo
+            }
+        });
+
+        // Inicia o jogo quando a página carrega
+        startGame();
+
+    </script>
+</body>
+</html>
